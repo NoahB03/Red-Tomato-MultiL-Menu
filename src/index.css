@@ -1,0 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;600&family=Noto+Sans+KR:wght@400;600&family=Noto+Sans+JP:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Arabic:wght@400;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #23211d;
+  --color-ink-soft: #5b564c;
+  --color-brick: #9e100c;
+  --color-brick-deep: #730c09;
+  --color-forest: #26532b;
+  --color-forest-deep: #1b3b1f;
+  --color-cream: #f5f1da;
+  --color-cream-dim: #ece4c4;
+}
+
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: 'Inter', sans-serif;
+}
+
+.lang-zh { font-family: 'Noto Sans SC', 'Inter', sans-serif; }
+.lang-ko { font-family: 'Noto Sans KR', 'Inter', sans-serif; }
+.lang-ja { font-family: 'Noto Sans JP', 'Inter', sans-serif; }
+.lang-hi { font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+.lang-ar { font-family: 'Noto Sans Arabic', 'Inter', sans-serif; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
