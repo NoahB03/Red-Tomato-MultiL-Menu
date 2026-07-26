@@ -31,8 +31,14 @@ export default function GuestMenuPage() {
       <div className="max-w-xl mx-auto min-h-screen bg-cream relative">
         <Header />
         <LanguageBar languages={activeLanguages} currentLang={currentLang} onChange={setCurrentLang} />
-        <CategoryBar categories={menu.orderedCategories} currentCategory={currentCategory} onChange={setCurrentCategory} />
-        <AllergenKey currentLang={currentLang} />
+        <CategoryBar
+          categories={menu.orderedCategories}
+          currentCategory={currentCategory}
+          onChange={setCurrentCategory}
+          currentLang={currentLang}
+          categoryLabel={menu.categoryLabel}
+        />
+        <AllergenKey currentLang={currentLang} iconStyle={menu.iconStyle} />
 
         {menu.loading ? (
           <div className="text-center py-16 text-ink-soft text-sm">Loading menu…</div>
@@ -43,6 +49,8 @@ export default function GuestMenuPage() {
             currentCategory={currentCategory}
             langMeta={langMeta}
             orderedCategories={menu.orderedCategories}
+            iconStyle={menu.iconStyle}
+            categoryLabel={menu.categoryLabel}
           />
         )}
 

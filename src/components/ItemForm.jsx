@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ALLERGENS, allergenLabel } from '../data/allergens'
+import { ALLERGENS, allergenLabel, allergenIconSrc } from '../data/allergens'
 
-export default function ItemForm({ item, onSave, onCancel, translateItem, existingSections = [], targetLanguages = [] }) {
+export default function ItemForm({ item, onSave, onCancel, translateItem, existingSections = [], targetLanguages = [], iconStyle = 'letters' }) {
   const [section, setSection] = useState(item?.section || '')
   const [addingNewSection, setAddingNewSection] = useState(item?.section ? !existingSections.includes(item.section) : false)
   const [name, setName] = useState(item?.translations?.en?.name || '')
@@ -144,13 +144,14 @@ export default function ItemForm({ item, onSave, onCancel, translateItem, existi
               key={a.code}
               type="button"
               onClick={() => toggleAllergen(a.code)}
-              className={`rounded-full border px-3 py-1.5 text-sm ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${
                 allergens.includes(a.code)
                   ? 'bg-forest border-forest text-white'
                   : 'bg-white border-black/10 text-ink-soft'
               }`}
             >
-              {a.badge} · {allergenLabel(a.code, 'en')}
+              <img src={allergenIconSrc(a.code, iconStyle)} alt="" style={{ width: 18, height: 18, flex: 'none' }} />
+              {allergenLabel(a.code, 'en')}
             </button>
           ))}
         </div>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_4" data-name="Layer 4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fb973e;
+      }
+    </style>
+  </defs>
+  <circle class="cls-1" cx="24" cy="24" r="20.89"/>
+  <path d="M32.74,15.01v19.6h-4.46l-7.79-10.64v10.64h-5.23V15.01h4.73l7.53,10.28v-10.28h5.23Z"/>
+</svg>

@@ -73,7 +73,7 @@ function PinGate({ onSubmit }) {
 const TABS = ['Menu', 'Languages', 'QR', 'Settings']
 
 function AdminContent({ menu, langs, onLogout }) {
-  const { items, restaurantName, orderedCategories, setCategoryOrder, addItem, updateItem, deleteItem, reorderItems, translateItem, setRestaurantName } = menu
+  const { items, restaurantName, iconStyle, setIconStyle, orderedCategories, setCategoryOrder, categoryTranslations, translateCategory, saveCategoryTranslations, addItem, updateItem, deleteItem, reorderItems, translateItem, setRestaurantName } = menu
   const { languages, toggleActive } = langs
 
   const targetLanguages = languages.filter((l) => l.code !== 'en').map((l) => ({ code: l.code, native_name: l.native_name }))
@@ -90,6 +90,7 @@ function AdminContent({ menu, langs, onLogout }) {
   const [nameDraft, setNameDraft] = useState(restaurantName)
   const [filterCategory, setFilterCategory] = useState('All')
   const [categoryOrderExpanded, setCategoryOrderExpanded] = useState(false)
+  const [categoryTranslateStatus, setCategoryTranslateStatus] = useState('')
   const filterBarRef = useHorizontalWheelScroll()
 
   async function handleSaveItem(fields) {
@@ -134,6 +135,27 @@ function AdminContent({ menu, langs, onLogout }) {
     const idxB = fullIds.indexOf(b.id)
     ;[fullIds[idxA], fullIds[idxB]] = [fullIds[idxB], fullIds[idxA]]
     reorderItems(fullIds)
+  }
+
+  async function handleTranslateCategories() {
+    if (!allSections.length) {
+      setCategoryTranslateStatus('No categories yet.')
+      return
+    }
+    let accumulated = { ...categoryTranslations }
+    for (let idx = 0; idx < allSections.length; idx++) {
+      const cat = allSections[idx]
+      setCategoryTranslateStatus(`Translating ${idx + 1} of ${allSections.length}: ${cat}…`)
+      try {
+        const result = await translateCategory(cat, targetLanguages)
+        accumulated = { ...accumulated, [cat]: { ...accumulated[cat], ...result } }
+        await saveCategoryTranslations(accumulated)
+      } catch (e) {
+        setCategoryTranslateStatus(`Failed on "${cat}" — stopped. Try again.`)
+        return
+      }
+    }
+    setCategoryTranslateStatus('All categories translated.')
   }
 
   function moveCategory(cat, dir) {
@@ -221,20 +243,31 @@ function AdminContent({ menu, langs, onLogout }) {
                   <p className="text-ink-soft text-xs mb-3">
                     Controls the order categories appear in on the guest menu and in the filter below.
                   </p>
-                  <div className="space-y-1.5 max-w-sm">
-                    {allSections.map((c, idx) => (
-                      <div key={c} className="flex items-center justify-between border border-black/10 rounded-lg px-3 py-2 bg-white">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-block w-2.5 h-2.5 rounded-full flex-none" style={{ background: sectionColor(c, allSections) }} />
-                          <span className="text-sm font-semibold">{c}</span>
+                  <div className="space-y-1.5 max-w-sm mb-3">
+                    {allSections.map((c, idx) => {
+                      const catLangCount = Object.keys(categoryTranslations[c] || {}).length
+                      const catTranslated = catLangCount >= targetLanguages.length
+                      return (
+                        <div key={c} className="flex items-center justify-between border border-black/10 rounded-lg px-3 py-2 bg-white">
+                          <div className="flex items-center gap-2">
+                            <span className="inline-block w-2.5 h-2.5 rounded-full flex-none" style={{ background: sectionColor(c, allSections) }} />
+                            <div>
+                              <div className="text-sm font-semibold">{c}</div>
+                              <div className="text-[11px] text-ink-soft">{catTranslated ? 'Translated' : 'English only'}</div>
+                            </div>
+                          </div>
+                          <div className="flex gap-0.5">
+                            <button onClick={() => moveCategory(c, -1)} disabled={idx === 0} className="p-1.5 text-ink-soft disabled:opacity-30">↑</button>
+                            <button onClick={() => moveCategory(c, 1)} disabled={idx === allSections.length - 1} className="p-1.5 text-ink-soft disabled:opacity-30">↓</button>
+                          </div>
                         </div>
-                        <div className="flex gap-0.5">
-                          <button onClick={() => moveCategory(c, -1)} disabled={idx === 0} className="p-1.5 text-ink-soft disabled:opacity-30">↑</button>
-                          <button onClick={() => moveCategory(c, 1)} disabled={idx === allSections.length - 1} className="p-1.5 text-ink-soft disabled:opacity-30">↓</button>
-                        </div>
-                      </div>
-                    ))}
+                      )
+                    })}
                   </div>
+                  <button onClick={handleTranslateCategories} className="px-3.5 py-2.5 rounded-lg text-sm font-semibold bg-transparent text-ink-soft border border-black/10">
+                    Translate categories
+                  </button>
+                  <div className="text-xs text-forest mt-1.5 min-h-4">{categoryTranslateStatus}</div>
                 </>
               )}
             </section>
@@ -365,7 +398,7 @@ function AdminContent({ menu, langs, onLogout }) {
             <input
               value={pubUrl}
               readOnly
-              className="w-full px-3 py-2.5 border border-black/10 rounded-lg bg-white text-sm"
+              className="w-full px-3 py-2.5 border border-black/15 rounded-md bg-white text-sm"
             />
             <QrCode url={pubUrl} />
           </section>
@@ -373,17 +406,38 @@ function AdminContent({ menu, langs, onLogout }) {
 
         {activeTab === 'Settings' && (
           <>
+            <section className="mb-9">
+              <h2 className="font-bold text-base mb-3">Icon style</h2>
+              <p className="text-ink-soft text-xs mb-4">Choose how dietary/allergen icons look across the whole menu.</p>
+              <div className="flex gap-8 flex-wrap">
+                {['outline', 'solid', 'letters'].map((style) => (
+                  <button
+                    key={style}
+                    onClick={() => setIconStyle(style)}
+                    className="flex flex-col items-center gap-2"
+                    style={{ opacity: iconStyle === style ? 1 : 0.45, transition: 'opacity 0.15s' }}
+                  >
+                    <img src={`/icons/${style}/vegan.svg`} alt="" style={{ width: 84, height: 84 }} />
+                    <span className={`text-sm capitalize ${iconStyle === style ? 'font-bold text-ink' : 'font-medium text-ink-soft'}`}>
+                      {style}
+                    </span>
+                    <span style={{ width: 36, height: 3, borderRadius: 2, background: iconStyle === style ? '#26532B' : 'transparent' }} />
+                  </button>
+                ))}
+              </div>
+            </section>
+
             <section className="mb-8">
               <h2 className="font-bold text-base mb-2">Restaurant name</h2>
               <div className="flex gap-2 max-w-sm">
                 <input
                   value={nameDraft}
                   onChange={(e) => setNameDraft(e.target.value)}
-                  className="flex-1 px-3 py-2.5 border border-black/10 rounded-lg bg-white text-sm"
+                  className="flex-1 px-3 py-2.5 border border-black/15 rounded-md bg-white text-sm"
                 />
                 <button
                   onClick={() => setRestaurantName(nameDraft)}
-                  className="px-3.5 py-2.5 rounded-lg text-sm font-semibold bg-transparent text-ink-soft border border-black/10"
+                  className="px-3.5 py-2.5 rounded-md text-sm font-semibold bg-transparent text-ink-soft border border-black/15"
                 >
                   Save
                 </button>
@@ -398,9 +452,9 @@ function AdminContent({ menu, langs, onLogout }) {
                   onChange={(e) => setNewPin(e.target.value)}
                   maxLength={4}
                   placeholder="New 4-digit PIN"
-                  className="flex-1 px-3 py-2.5 border border-black/10 rounded-lg bg-white text-sm"
+                  className="flex-1 px-3 py-2.5 border border-black/15 rounded-md bg-white text-sm"
                 />
-                <button onClick={handleChangePin} className="px-3.5 py-2.5 rounded-lg text-sm font-semibold bg-transparent text-ink-soft border border-black/10">
+                <button onClick={handleChangePin} className="px-3.5 py-2.5 rounded-md text-sm font-semibold bg-transparent text-ink-soft border border-black/15">
                   Save PIN
                 </button>
               </div>
@@ -418,6 +472,7 @@ function AdminContent({ menu, langs, onLogout }) {
           translateItem={translateItem}
           targetLanguages={targetLanguages}
           existingSections={allSections}
+          iconStyle={iconStyle}
         />
       )}
 

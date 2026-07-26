@@ -4,7 +4,9 @@ import { supabase } from '../lib/supabase'
 export function useMenuData() {
   const [items, setItems] = useState([])
   const [restaurantName, setRestaurantName] = useState('Red Tomato')
+  const [iconStyle, setIconStyleState] = useState('letters')
   const [categoryOrder, setCategoryOrderState] = useState([])
+  const [categoryTranslations, setCategoryTranslationsState] = useState({})
   const [loading, setLoading] = useState(true)
 
   const refetch = useCallback(async () => {
@@ -18,6 +20,8 @@ export function useMenuData() {
     if (settingsRow) {
       setRestaurantName(settingsRow.restaurant_name)
       setCategoryOrderState(settingsRow.category_order || [])
+      setIconStyleState(settingsRow.icon_style || 'letters')
+      setCategoryTranslationsState(settingsRow.category_translations || {})
     }
     setLoading(false)
   }, [])
@@ -106,6 +110,34 @@ export function useMenuData() {
     setCategoryOrderState(newOrder)
   }
 
+  async function setIconStyle(style) {
+    const { error } = await supabase
+      .from('restaurant_settings')
+      .update({ icon_style: style })
+      .eq('id', 1)
+    if (error) throw error
+    setIconStyleState(style)
+  }
+
+  async function translateCategory(name, targetLanguages) {
+    const { data, error } = await supabase.functions.invoke('translate-category', {
+      body: { name, targetLanguages },
+    })
+    if (error || data?.error) {
+      throw new Error(data?.error || error?.message || 'Category translation failed')
+    }
+    return data // { ms: "...", zh: "...", ... }
+  }
+
+  async function saveCategoryTranslations(fullMap) {
+    const { error } = await supabase
+      .from('restaurant_settings')
+      .update({ category_translations: fullMap })
+      .eq('id', 1)
+    if (error) throw error
+    setCategoryTranslationsState(fullMap)
+  }
+
   async function bulkImport(rows) {
     // rows: [{section, name, description}]
     const payload = rows.map((r, idx) => ({
@@ -121,11 +153,22 @@ export function useMenuData() {
     await refetch()
   }
 
+  function categoryLabel(section, lang) {
+    if (!section) return section
+    return categoryTranslations[section]?.[lang] || section
+  }
+
   return {
     items,
     restaurantName,
+    iconStyle,
+    setIconStyle,
     orderedCategories,
     setCategoryOrder,
+    categoryTranslations,
+    translateCategory,
+    saveCategoryTranslations,
+    categoryLabel,
     loading,
     refetch,
     addItem,

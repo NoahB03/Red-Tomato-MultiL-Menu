@@ -1,7 +1,7 @@
-import { ALLERGENS, allergenLabel } from '../data/allergens'
 import { FONT_CLASS_MAP } from '../data/languageStyles'
+import AllergenTray from './AllergenTray'
 
-export default function MenuList({ items, currentLang, currentCategory, langMeta, orderedCategories = [] }) {
+export default function MenuList({ items, currentLang, currentCategory, langMeta, orderedCategories = [], iconStyle = 'letters', categoryLabel }) {
   const dir = langMeta?.dir || 'ltr'
   const cls = FONT_CLASS_MAP[langMeta?.font_style] || ''
 
@@ -43,7 +43,7 @@ export default function MenuList({ items, currentLang, currentCategory, langMeta
                 className="font-bold uppercase bg-forest text-cream tracking-wide"
                 style={{ fontSize: 12.5, margin: '28px -20px 12px', padding: '9px 20px' }}
               >
-                {item.section}
+                {categoryLabel ? categoryLabel(item.section, currentLang) : item.section}
               </div>
             )}
             <div className="border-b border-black/10" style={{ padding: '20px 0' }}>
@@ -57,29 +57,7 @@ export default function MenuList({ items, currentLang, currentCategory, langMeta
                 {t.description}
               </div>
               {item.allergens?.length > 0 && (
-                <div className="flex flex-wrap gap-1.5" style={{ marginTop: 8 }}>
-                  {item.allergens.map((code) => {
-                    const a = ALLERGENS.find((x) => x.code === code)
-                    if (!a) return null
-                    const label = allergenLabel(code, currentLang)
-                    return (
-                      <span
-                        key={code}
-                        title={label}
-                        className="inline-flex items-center bg-cream-dim border border-black/10 rounded-full text-ink"
-                        style={{ fontSize: 11, padding: '3px 9px 3px 3px' }}
-                      >
-                        <span
-                          className={`inline-flex items-center justify-center rounded-full font-extrabold ${a.color}`}
-                          style={{ minWidth: 19, height: 19, padding: '0 3px', fontSize: 9.5, marginRight: 5 }}
-                        >
-                          {a.badge}
-                        </span>
-                        {label}
-                      </span>
-                    )
-                  })}
-                </div>
+                <AllergenTray codes={item.allergens} currentLang={currentLang} iconStyle={iconStyle} />
               )}
             </div>
           </div>

@@ -1,6 +1,8 @@
 import { useHorizontalWheelScroll } from '../hooks/useHorizontalWheelScroll'
 
-export default function CategoryBar({ categories, currentCategory, onChange }) {
+const ALL_LABEL = { en: 'All', ms: 'Semua', zh: '全部', de: 'Alle', ko: '전체', ja: 'すべて', hi: 'सभी', ar: 'الكل' }
+
+export default function CategoryBar({ categories, currentCategory, onChange, currentLang, categoryLabel }) {
   const scrollRef = useHorizontalWheelScroll()
 
   if (!categories.length) return null
@@ -25,7 +27,7 @@ export default function CategoryBar({ categories, currentCategory, onChange }) {
           }`}
           style={{ fontSize: 15.5 }}
         >
-          {c}
+          {c === 'All' ? (ALL_LABEL[currentLang] || 'All') : (categoryLabel ? categoryLabel(c, currentLang) : c)}
         </button>
       ))}
     </div>
